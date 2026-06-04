@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A mobile-first responsive PWA single page app concept." />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a" />
+  <meta name="msapplication-TileColor" content="#0f172a" />
+  <title>Gastric POCUS</title>
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192x192.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+          boxShadow: { soft: '0 18px 60px rgba(15, 23, 42, 0.12)' }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body { -webkit-tap-highlight-color: transparent; }
+    .app-screen { display: none; }
+    .app-screen.active { display: block; }
+
+    html.dark {
+      color-scheme: dark;
+    }
+
+    html.dark body {
+      background-color: #0f172a;
+      color: #e2e8f0;
+    }
+
+    html.dark .bg-white {
+      background-color: #0f172a !important;
+    }
+
+    html.dark .bg-white\/90 {
+      background-color: rgba(15, 23, 42, 0.9) !important;
+    }
+
+    html.dark .bg-white\/95 {
+      background-color: rgba(15, 23, 42, 0.95) !important;
+    }
+
+    html.dark .border-slate-200 {
+      border-color: #334155 !important;
+    }
+
+    html.dark .bg-slate-100 {
+      background-color: #1e293b !important;
+    }
+
+    html.dark .bg-slate-900 {
+      background-color: #111827 !important;
+    }
+
+    html.dark .bg-slate-200 {
+      background-color: #1e293b !important;
+    }
+
+    html.dark .text-slate-900,
+    html.dark .text-slate-800,
+    html.dark .text-slate-700,
+    html.dark .text-slate-600,
+    html.dark .text-slate-500 {
+      color: #cbd5e1 !important;
+    }
+
+    html.dark .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans">
+  <div id="offlineBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-amber-500 px-4 py-2 text-center text-sm font-semibold text-white">
+    You are offline. Cached content is still available.
+  </div>
+
+  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+      <a href="#home" class="flex items-center gap-2" data-route="home" aria-label="Go to home">
+        <span class="grid h-10 w-10 place-items-center rounded-2xl bg-slate-900 text-lg font-black text-white">G</span>
+        <span>
+          <span class="block text-base font-bold leading-tight">Gastric</span>
+          <span class="block text-xs text-slate-500">Ultrasound</span>
+        </span>
+      </a>
+
+      <div class="hidden items-center gap-2 md:flex">
+        <a href="#home" data-route="home"
+          class="nav-link rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Home</a>
+        <a href="#about" data-route="about"
+          class="nav-link rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">About</a>
+        <a href="#contact" data-route="contact"
+          class="nav-link rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Contact</a>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="menuButton" class="rounded-xl border border-slate-200 p-2 text-slate-700 md:hidden" aria-label="Open menu" aria-expanded="false">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <button 
+          id="themeToggle" class="rounded-xl border border-slate-200 p-2 text-slate-900 hover:bg-slate-100 
+          dark:border-slate-700 dark:text-cyan-300 dark:hover:bg-slate-800" aria-label="Toggle theme">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+        </button>
+      </div> 
+    </nav>
+
+    <div id="mobileNav" class="hidden border-t border-slate-200 bg-white px-4 pb-4 md:hidden">
+      <div class="grid gap-2 pt-3">
+        <a href="#home" data-route="home" class="nav-link rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-100">Home</a>
+        <a href="#about" data-route="about" class="nav-link rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-100">About</a>
+        <a href="#contact" data-route="contact" class="nav-link rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-100">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-6 pb-24 sm:px-6 lg:px-8 md:pb-6">
+    <section id="home" class="app-screen active">
+      <div class="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+        <form id="perlasForm" class="rounded-[2rem] bg-slate-900 p-6 text-white shadow-soft sm:p-10">
+          <p class="mb-3 inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-cyan-200">Quantitative Volume Estimation</p>
+          <h1 class="text-4xl font-black tracking-tight sm:text-5xl">Gastric Volume Calculator</h1>
+          <p class="mt-4 text-base leading-7 text-slate-300">Using Perlas Formula: Volume (mL) = 27 + (14.6 × ACSA) – (1.28 × age)</p>
+          
+          <div class="mt-6 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="age" class="block text-sm font-semibold text-slate-300">Age (years)</label>
+              <input type="number" id="age" placeholder="e.g., 45" min="0" max="120" required class="mt-2 w-full rounded-xl border border-slate-400 bg-slate-800 px-4 py-2 text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div>
+              <label for="weight" class="block text-sm font-semibold text-slate-300">Weight (kg)</label>
+              <input type="number" id="weight" placeholder="e.g., 70" min="0" max="300" step="0.1" required class="mt-2 w-full rounded-xl border border-slate-400 bg-slate-800 px-4 py-2 text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div>
+              <label for="anteroposterior" class="block text-sm font-semibold text-slate-300">Anteroposterior (cm)</label>
+              <input type="number" id="anteroposterior" placeholder="e.g., 2.5" min="0" max="10" step="0.1" required class="mt-2 w-full rounded-xl border border-slate-400 bg-slate-800 px-4 py-2 text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div>
+              <label for="craniocaudal" class="block text-sm font-semibold text-slate-300">Craniocaudal (cm)</label>
+              <input type="number" id="craniocaudal" placeholder="e.g., 2.0" min="0" max="10" step="0.1" required class="mt-2 w-full rounded-xl border border-slate-400 bg-slate-800 px-4 py-2 text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+            <button type="submit" class="rounded-2xl bg-cyan-400 px-5 py-3 text-center text-sm font-bold text-slate-950 shadow-lg shadow-cyan-400/20 hover:bg-cyan-300">Calculate Volume</button>
+            <button id="installButton" class="hidden rounded-2xl border border-white/20 px-5 py-3 text-sm font-bold text-white hover:bg-white/10">Install app</button>
+          </div>
+
+          <div id="result" class="mt-6 hidden rounded-2xl bg-white/10 p-4 text-center">
+            <p class="text-sm text-slate-300">Estimated Gastric Volume</p>
+            <p id="volumeResult" class="mt-2 text-4xl font-black text-cyan-300">-- mL</p>
+            <p id="volumePerKg" class="mt-1 text-sm text-slate-400"></p>
+            <p id="riskStatus" class="mt-3 text-sm font-semibold"></p>
+          </div>
+        </form>
+
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          <article class="rounded-[2rem] bg-white p-5 shadow-soft">
+            <p class="text-sm font-semibold text-slate-500">Qualitative Assessment</p>
+            <h2 class="mt-2 text-2xl font-black">Perlas Grade</h2>
+           
+            <div class="mt-4 rounded-3xl bg-gradient-to-br from-cyan-200 via-blue-200 to-indigo-300 p-5 text-slate-950">
+              <ul class="space-y-2 text-sm leading-6">
+                <li><strong>Grade 0</strong>: Empty in both supine and RLD &#8594; <strong>low risk</strong></li>
+                <li><strong>Grade 1</strong>: Clear fluid seen only in RLD &#8594; <strong>low to moderate risk</strong></li>
+                <li><strong>Grade 2</strong>: Fluid seen in both positions &#8594; <strong>high risk</strong></li>
+                <li><strong>Solid content &#8594; Always high risk</strong></li>
+              </ul>
+            </div>
+          </article>
+          <article class="rounded-[2rem] bg-white p-5 shadow-soft">
+            <p class="text-xl font-semibold text-slate-500">Interpretation & Clinical Application</p>
+            <div class="mt-4 grid grid-cols-3 gap-3 text-center">
+              <div class="rounded-2xl bg-slate-100 p-3"><b class="block text-xl">Grade 0</b><span class="text-xs text-slate-500">Proceed with standard induction</span></div>
+              <div class="rounded-2xl bg-slate-100 p-3"><b class="block text-xl">Grade 1</b><span class="text-xs text-slate-500">May proceed with caution</span></div>
+              <div class="rounded-2xl bg-slate-100 p-3"><b class="block text-xl">Grade 2</b><span class="text-xs text-slate-500">Delay surgery if possible, or use RSI</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Videos section removed -->
+
+    <section id="about" class="app-screen">
+      <div class="rounded-[2rem] bg-white p-6 shadow-soft sm:p-8">
+        <h1 class="text-3xl font-black">About Gastric POCUS</h1>
+        <p class="mt-2 text-slate-600">Gastric POCUS is a bedside ultrasound app to support aspiration-risk assessment in adult perioperative, emergency and critical care patients. It combines qualitative Perlas grading with quantitative gastric volume estimation to help clinicians make informed decisions about airway management, rapid sequence induction and surgical timing.</p>
+        <p class="mt-4 text-slate-600">Gastric ultrasound is a rapid, non-invasive and validated technique that evaluates the gastric antrum to determine whether the stomach is empty, contains clear fluid or contains solid material. Findings should always be interpreted within the broader patient context and should not replace clinical judgement.</p>
+
+        <div class="mt-6 space-y-6">
+          <div>
+            <h2 class="text-2xl font-semibold">Indications</h2>
+            <p class="mt-2 text-slate-600">Consider Gastric POCUS when fasting status is uncertain or there are risk factors for delayed gastric emptying.</p>
+            <ul class="mt-3 list-disc space-y-2 pl-5 text-slate-600">
+              <li>Emergency surgery without documented fasting time</li>
+              <li>Type 1 or Type 2 diabetes mellitus</li>
+              <li>Suspected gastroparesis or autonomic dysfunction</li>
+              <li>Pregnancy, particularly in the third trimester</li>
+              <li>Use of opioids, anticholinergics or GLP-1 receptor agonists</li>
+              <li>Obesity (BMI &gt;35 kg/m²)</li>
+              <li>Recurrent regurgitation, hiatus hernia or gastro-oesophageal reflux disease</li>
+              <li>Neurological disorders affecting swallowing or gastric motility</li>
+              <li>Altered consciousness, trauma or sedation</li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="text-2xl font-semibold">Scanning technique</h2>
+            <div class="mt-3 space-y-4 text-slate-600">
+              <div>
+                <h3 class="text-lg font-semibold">1. Patient positioning</h3>
+                <ul class="list-disc space-y-2 pl-5">
+                  <li>Scan in both supine and right lateral decubitus (RLD) positions.</li>
+                  <li>The RLD position improves sensitivity by allowing contents to pool in the antrum.</li>
+                </ul>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold">2. Probe selection</h3>
+                <ul class="list-disc space-y-2 pl-5">
+                  <li>Use a curvilinear probe (2–5 MHz).</li>
+                  <li>Use an abdominal preset with a depth of about 10–12 cm.</li>
+                </ul>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold">3. Anatomical landmarks</h3>
+                <ul class="list-disc space-y-2 pl-5">
+                  <li>Position the probe in the epigastrium in a parasagittal orientation.</li>
+                  <li>Identify the left lobe of the liver anteriorly, pancreas posteriorly, and the aorta or inferior vena cava deep to the antrum.</li>
+                </ul>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold">4. Image acquisition tips</h3>
+                <ul class="list-disc space-y-2 pl-5">
+                  <li>Scan during end-expiration.</li>
+                  <li>Look for peristaltic movement to confirm antral identity.</li>
+                  <li>Avoid mistaking adjacent bowel loops for the gastric antrum.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-2xl font-semibold">Expert practice recommendations</h2>
+            <div class="mt-3 space-y-4 text-slate-600">
+              <div>
+                <h3 class="text-lg font-semibold">Pregnancy</h3>
+                <p>Supported for aspiration-risk assessment in labour, hyperemesis gravidarum, pre-eclampsia/eclampsia, gestational diabetes and medication-related delayed gastric emptying. Routine use is not recommended before elective Caesarean section or in uncomplicated non-labouring pregnancies.</p>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold">Obesity</h3>
+                <p>Conditional support for gastric ultrasound assessment.</p>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold">Diabetes</h3>
+                <p>Supported due to a higher prevalence of delayed gastric emptying.</p>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold">GERD</h3>
+                <p>Routine gastric ultrasound is not generally recommended.</p>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold">Emergency care</h3>
+                <p>Conditional support when fasting status is uncertain.</p>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold">Enteral tube feeding</h3>
+                <p>Conditional support for aspiration-risk assessment.</p>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold">GLP-1 receptor agonists</h3>
+                <p>Conditional support because of potential delayed gastric emptying.</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-2xl font-semibold">Limitations</h2>
+            <ul class="mt-3 list-disc space-y-2 pl-5 text-slate-600">
+              <li>Operator-dependent examination with a learning curve.</li>
+              <li>Reduced image quality in morbid obesity or excessive bowel gas.</li>
+              <li>Limited evidence in patients with previous gastric surgery.</li>
+              <li>Potential false positives from adjacent structures, cysts or ascites.</li>
+              <li>Does not assess gastric emptying kinetics or measure gastric pH.</li>
+              <li>Prediction models are derived from selected patient populations and should be interpreted alongside clinical findings.</li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="text-2xl font-semibold">Disclaimer</h2>
+            <p class="mt-2 text-slate-600">This application is intended as a clinical decision-support tool for appropriately trained healthcare professionals. Gastric POCUS findings should always be integrated with patient history, physical examination and overall clinical assessment. The application does not replace clinical judgement or institutional protocols.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="app-screen">
+      <div class="rounded-[2rem] bg-white p-6 shadow-soft sm:p-8">
+        <h1 class="text-3xl font-black">Contact</h1>
+        <p class="mt-2 text-slate-600">Questions or feedback? Email us at <a href="mailto:contact@gastricultrasound.app" class="text-cyan-600 hover:underline">contact@gastricultrasound.app</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-2 pb-3 pt-2 backdrop-blur dark:border-slate-700 dark:bg-slate-950/95 md:hidden">
+    <div class="mx-auto grid max-w-md grid-cols-3 gap-1">
+      <a href="#home" data-route="home" class="bottom-link rounded-2xl px-2 py-2 text-center text-xs font-bold text-slate-500">Home</a>
+      <a href="#about" data-route="about" class="bottom-link rounded-2xl px-2 py-2 text-center text-xs font-bold text-slate-500">About</a>
+      <a href="#contact" data-route="contact" class="bottom-link rounded-2xl px-2 py-2 text-center text-xs font-bold text-slate-500">Contact</a>
+    </div>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
